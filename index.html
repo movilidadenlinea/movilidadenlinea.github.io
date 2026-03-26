@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal de Pago de Comparendos</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root{
+      --blue:#1155ff;
+      --blue-dark:#0b43cc;
+      --black:#0c0f14;
+      --white:#ffffff;
+      --bg:#f4f7fc;
+      --line:#dde5f1;
+      --muted:#617086;
+      --success:#15a34a;
+      --shadow:0 18px 40px rgba(13,24,45,.08);
+      --radius:22px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter,Arial,Helvetica,sans-serif;
+      background:linear-gradient(180deg,#fff 0%,#f4f7fc 100%);
+      color:var(--black);
+    }
+    .wrap{max-width:1180px;margin:0 auto;padding:28px 18px 48px}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:26px}
+    .brand{display:flex;align-items:center;gap:14px}
+    .logo{width:54px;height:54px;border-radius:18px;background:linear-gradient(135deg,var(--black),var(--blue));display:grid;place-items:center;color:#fff;font-weight:800;box-shadow:var(--shadow)}
+    .brand h1{margin:0;font-size:1.35rem}
+    .brand p{margin:4px 0 0;color:var(--muted)}
+    .badge{padding:10px 14px;border-radius:999px;background:#edf3ff;border:1px solid #d8e5ff;color:var(--blue-dark);font-weight:700;font-size:.86rem}
+
+    .hero{display:grid;grid-template-columns:1.08fr .92fr;gap:22px;margin-bottom:24px}
+    .card{background:#fff;border:1px solid rgba(8,27,71,.08);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .hero-main{padding:30px;position:relative;overflow:hidden}
+    .hero-main:after{content:"";position:absolute;right:-90px;top:-90px;width:260px;height:260px;background:radial-gradient(circle,rgba(17,85,255,.14),transparent 70%)}
+    .eyebrow{display:inline-flex;padding:8px 12px;border-radius:999px;background:#f3f7ff;color:var(--blue-dark);font-weight:700;font-size:.82rem;border:1px solid #d9e6ff}
+    h2{margin:18px 0 10px;font-size:clamp(1.9rem,4vw,2.7rem);line-height:1.05}
+    .hero-main p{margin:0;color:var(--muted);line-height:1.65;max-width:64ch}
+    .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:24px}
+    .step{padding:14px;border:1px solid var(--line);border-radius:18px;background:#fff}
+    .step.active{border-color:#cddcff;background:linear-gradient(180deg,#fff,#eef4ff)}
+    .step small{display:block;color:var(--muted);font-weight:800;font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;margin-bottom:7px}
+    .step strong{font-size:.94rem}
+    .side-info{padding:24px;display:grid;gap:14px}
+    .mini{border:1px solid var(--line);border-radius:18px;padding:18px;background:linear-gradient(180deg,#fff,#f9fbff)}
+    .mini h3{margin:0 0 8px;font-size:1rem}
+    .mini p{margin:0;color:var(--muted);line-height:1.55;font-size:.95rem}
+
+    .grid{display:grid;grid-template-columns:1fr 340px;gap:22px;align-items:start}
+    .panel{padding:26px}
+    .panel h3{margin:0 0 10px;font-size:1.5rem}
+    .sub{margin:0 0 22px;color:var(--muted);line-height:1.6}
+    .field{display:grid;gap:8px;margin-bottom:16px}
+    label{font-size:.92rem;font-weight:700}
+    input,select{width:100%;height:52px;border-radius:14px;border:1px solid #ccd7e8;padding:0 16px;font-size:1rem;outline:none;background:#fff}
+    input:focus,select:focus{border-color:#9bbaff;box-shadow:0 0 0 4px rgba(17,85,255,.12)}
+    .search-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
+    .btn{height:52px;border:0;border-radius:14px;padding:0 22px;font-weight:800;font-size:.97rem;cursor:pointer;transition:.18s ease}
+    .btn.primary{background:var(--blue);color:#fff}
+    .btn.primary:hover{background:var(--blue-dark);transform:translateY(-1px)}
+    .btn.dark{background:var(--black);color:#fff}
+    .btn.ghost{background:#fff;color:var(--blue-dark);border:1px solid #d6e3ff}
+    .notice{padding:14px 16px;border-radius:14px;background:#f5f8ff;border:1px solid #dce6ff;color:#23408a;font-size:.95rem;line-height:1.5}
+    .error{background:#fff4f4;border-color:#ffd5d5;color:#b42318}
+
+    .ticket-list{display:grid;gap:16px}
+    .ticket{border:1px solid var(--line);border-radius:20px;padding:20px;background:linear-gradient(180deg,#fff,#fbfcff)}
+    .ticket-head{display:flex;justify-content:space-between;gap:12px;align-items:start;flex-wrap:wrap;margin-bottom:16px}
+    .ticket-title{margin:0;font-size:1.02rem}
+    .status{padding:8px 12px;border-radius:999px;background:var(--black);color:#fff;font-size:.81rem;font-weight:700}
+    .ticket-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+    .item span{display:block;color:var(--muted);font-size:.82rem;margin-bottom:5px}
+    .item strong{line-height:1.45;font-size:.96rem}
+    .amount{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-top:16px;margin-top:18px;border-top:1px dashed #d6ddea}
+    .amount small{display:block;color:var(--muted);margin-bottom:4px}
+    .amount strong{font-size:1.16rem;color:var(--blue-dark)}
+    .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+
+    .summary{position:sticky;top:20px;padding:24px;border-radius:24px;background:linear-gradient(180deg,#0c0f14,#111827);color:#fff;box-shadow:var(--shadow);overflow:hidden}
+    .summary:after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;background:radial-gradient(circle,rgba(17,85,255,.34),transparent 68%)}
+    .summary h4{margin:0 0 12px;font-size:1.12rem}
+    .summary-list{display:grid;gap:12px;margin-top:18px}
+    .row{display:flex;justify-content:space-between;gap:12px;color:rgba(255,255,255,.86)}
+    .row strong{color:#fff}
+    .divider{border-top:1px solid rgba(255,255,255,.14);margin:16px 0}
+    .total{display:flex;justify-content:space-between;align-items:end;gap:12px}
+    .total span{color:rgba(255,255,255,.72);font-size:.9rem}
+    .total strong{font-size:1.55rem}
+
+    .payment-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .pay-card{position:relative;border:1px solid var(--line);border-radius:18px;padding:16px;background:#fff;cursor:pointer;transition:.18s ease}
+    .pay-card:hover{transform:translateY(-2px);border-color:#cfe0ff}
+    .pay-card.selected{border-color:var(--blue);box-shadow:0 0 0 4px rgba(17,85,255,.12);background:#f8fbff}
+    .pay-card.disabled{opacity:.55;cursor:not-allowed;background:#f8fafc}
+    .pay-card input{position:absolute;opacity:0;pointer-events:none}
+    .pay-name{font-weight:800;margin-bottom:6px}
+    .pay-desc{font-size:.92rem;color:var(--muted);line-height:1.45}
+    .pill{display:inline-flex;margin-top:10px;padding:6px 10px;border-radius:999px;background:#edf3ff;color:var(--blue-dark);font-size:.78rem;font-weight:800}
+    .pill.off{background:#f2f4f7;color:#667085}
+
+    .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .hidden{display:none !important}
+
+    .success-wrap{text-align:center;padding:8px 0 4px}
+    .ok{width:78px;height:78px;border-radius:999px;background:linear-gradient(135deg,#15a34a,#22c55e);display:grid;place-items:center;color:#fff;font-size:2rem;font-weight:900;margin:0 auto 18px;box-shadow:0 16px 38px rgba(34,197,94,.28)}
+    .success-wrap h3{font-size:1.85rem;margin-bottom:10px}
+    .success-wrap p{max-width:60ch;margin:0 auto 22px;color:var(--muted);line-height:1.6}
+    .receipt{border:1px solid var(--line);border-radius:20px;padding:20px;background:linear-gradient(180deg,#fff,#f9fbff)}
+    .receipt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .receipt-item span{display:block;color:var(--muted);font-size:.82rem;margin-bottom:5px}
+    .receipt-item strong{line-height:1.45}
+
+    @media (max-width:980px){.hero,.grid{grid-template-columns:1fr}.summary{position:static}}
+    @media (max-width:720px){.steps,.ticket-grid,.payment-grid,.cols,.receipt-grid{grid-template-columns:1fr}.search-row{grid-template-columns:1fr}.hero-main,.panel,.side-info{padding:22px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">MM</div>
+        <div>
+          <h1>Portal de Pago de Comparendos</h1>
+          <p>Gestión de obligaciones de tránsito y validación de pagos.</p>
+        </div>
+      </div>
+      <div class="badge">Pago en Línea · Movilidad en Línea</div>
+    </header>
+
+    <section class="hero">
+      <div class="card hero-main">
+        <div class="eyebrow">Consulta · Liquidación · Pago · Comprobante</div>
+        <h2>Pago de comparendos en línea</h2>
+        <p>¡Experimenta una nueva forma de acceder a los servicios de tránsito! Esta plataforma permite que los ciudadanos realicen trámites relacionados con movilidad y gobierno, para que accedan a una mejor calidad de vida. Queremos evitar desplazamientos innecesarios a los puntos de atención y largas filas para dar solución a diferentes procesos desde la comodidad de la casa.</p>
+        <div class="steps">
+          <div class="step active" id="step1"><small>Paso 1</small><strong>Consulta de placa</strong></div>
+          <div class="step" id="step2"><small>Paso 2</small><strong>Detalle y total</strong></div>
+          <div class="step" id="step3"><small>Paso 3</small><strong>Medio de pago</strong></div>
+          <div class="step" id="step4"><small>Paso 4</small><strong>Comprobante</strong></div>
+        </div>
+      </div>
+      <aside class="card side-info">
+        <div class="mini">
+          <h3>RETO</h3>
+          <p>¡Contribuir a una mejor la calidad de vida de las personas! Nuestro objetivo es facilitar los procesos a los ciudadanos en trámites de Gobierno y Movilidad.</p>
+        </div>
+        <div class="mini">
+          <h3>LA BÚSQUEDA</h3>
+          <p>Aprovechar al máximo la tecnología en los diferentes entornos digitales para impactar positivamente las dinámicas de las grandes ciudades.</p>
+        </div>
+        <div class="mini">
+          <h3>LA SOLUCIÓN</h3>
+          <p>Nos enfocamos en brindar las mejores alternativas para que el ciudadano logre hacer múltiples procesos y trámites desde su hogar.</p>
+        </div>
+      </aside>
+    </section>
+
+    <section class="grid">
+      <main class="card panel">
+        <section id="screen-search">
+          <h3>Consulta por placa</h3>
+          <p class="sub">Ingresa la placa del vehículo para consultar los comparendos asociados y continuar con el proceso de pago.</p>
+          <div class="search-row">
+            <div class="field" style="margin-bottom:0">
+              <label for="plate">Placa del vehículo</label>
+              <input id="plate" maxlength="6" placeholder="Ejemplo" autocomplete="off" />
+            </div>
+            <button class="btn primary" id="btnSearch">Consultar comparendos</button>
+          </div>
+          <div id="searchMsg" class="notice" style="margin-top:14px">Para visualizar el flujo completo, consulta la placa <strong></strong>.</div>
+        </section>
+
+        <section id="screen-tickets" class="hidden">
+          <h3>Comparendos encontrados</h3>
+          <p class="sub">Se encontraron 3 comparendos asociados a la placa consultada. A continuación se presenta el detalle consolidado para pago.</p>
+          <div class="ticket-list" id="ticketList"></div>
+          <div class="actions">
+            <button class="btn ghost" id="backSearch">Volver</button>
+            <button class="btn primary" id="goMethods">Continuar a pago</button>
+          </div>
+        </section>
+
+        <section id="screen-methods" class="hidden">
+          <h3>Selecciona el medio de pago</h3>
+          <p class="sub">Algunos métodos aparecen como referencia visual. En esta versión se encuentran habilitados <strong>Falabella</strong> y <strong>Nequi</strong>.</p>
+          <div class="payment-grid" id="methodGrid">
+            <label class="pay-card disabled"><input type="radio" disabled><div class="pay-name">PSE</div><div class="pay-desc">Transferencia bancaria en línea.</div><div class="pill off">No disponible</div></label>
+            <label class="pay-card disabled"><input type="radio" disabled><div class="pay-name">Bancolombia</div><div class="pay-desc">Pago desde banca en línea.</div><div class="pill off">No disponible</div></label>
+            <label class="pay-card disabled"><input type="radio" disabled><div class="pay-name">Davivienda</div><div class="pay-desc">Débito o recaudo digital.</div><div class="pill off">No disponible</div></label>
+            <label class="pay-card" data-method="Falabella"><input type="radio" name="method" value="Falabella"><div class="pay-name">Falabella</div><div class="pay-desc">Pago habilitado en esta versión.</div><div class="pill">Disponible</div></label>
+            <label class="pay-card" data-method="Nequi"><input type="radio" name="method" value="Nequi"><div class="pay-name">Nequi</div><div class="pay-desc">Pago habilitado en esta versión.</div><div class="pill">Disponible</div></label>
+            <label class="pay-card disabled"><input type="radio" disabled><div class="pay-name">Tarjeta de Crédito</div><div class="pay-desc">Visa, MasterCard y otras franquicias.</div><div class="pill off">No disponible</div></label>
+          </div>
+          <div class="actions">
+            <button class="btn ghost" id="backTickets">Volver</button>
+            <button class="btn primary" id="goForm">Continuar</button>
+          </div>
+        </section>
+
+        <section id="screen-form" class="hidden">
+          <h3>Datos para realizar el pago</h3>
+          <p class="sub">Completa la información del pagador para finalizar la transacción.</p>
+          <form id="payForm">
+            <div class="cols">
+              <div class="field"><label for="name">Nombre completo</label><input id="name" required placeholder="Nombre del pagador"></div>
+              <div class="field"><label for="email">Correo electrónico</label><input id="email" type="email" required placeholder="correo@ejemplo.com"></div>
+            </div>
+            <div class="cols">
+              <div class="field"><label for="doctype">Tipo de documento</label>
+                <select id="doctype" required>
+                  <option value="">Selecciona una opción</option>
+                  <option value="CC">Cédula de ciudadanía</option>
+                  <option value="CE">Cédula de extranjería</option>
+                  <option value="NIT">NIT</option>
+                  <option value="PP">Pasaporte</option>
+                </select>
+              </div>
+              <div class="field"><label for="docnum">Número de documento</label><input id="docnum" required placeholder="Documento"></div>
+            </div>
+            <div class="cols">
+              <div class="field"><label for="phone">Celular</label><input id="phone" required placeholder="3001234567"></div>
+              <div class="field"><label for="methodShow">Método de pago</label><input id="methodShow" readonly></div>
+            </div>
+            <div class="field"><label for="address">Dirección del pagador</label><input id="address" required placeholder="Dirección"></div>
+            <div class="field"><label for="notes">Observación</label><input id="notes" placeholder="Opcional"></div>
+            <div class="actions">
+              <button type="button" class="btn ghost" id="backMethods">Volver</button>
+              <button type="submit" class="btn dark">Pagar comparendos</button>
+            </div>
+          </form>
+        </section>
+
+        <section id="screen-success" class="hidden">
+          <div class="success-wrap">
+            <div class="ok">✓</div>
+            <h3>Transacción exitosa</h3>
+            <p>El pago de los comparendos fue registrado correctamente. A continuación se presenta el detalle de la operación y el acceso al comprobante en PDF.</p>
+          </div>
+          <div class="receipt">
+            <div class="receipt-grid">
+              <div class="receipt-item"><span>ID de transferencia</span><strong id="rId">-</strong></div>
+              <div class="receipt-item"><span>Fecha de transacción</span><strong id="rDate">-</strong></div>
+              <div class="receipt-item"><span>Placa</span><strong id="rPlate">-</strong></div>
+              <div class="receipt-item"><span>Método de pago</span><strong id="rMethod">-</strong></div>
+              <div class="receipt-item"><span>Pagador</span><strong id="rPayer">-</strong></div>
+              <div class="receipt-item"><span>Total pagado</span><strong id="rTotal">-</strong></div>
+            </div>
+          </div>
+          <div class="actions" style="justify-content:center;margin-top:24px">
+            <button class="btn primary" id="btnPdf">Descargar recibo en PDF</button>
+            <button class="btn ghost" id="btnRestart">Nueva consulta</button>
+          </div>
+        </section>
+      </main>
+
+      <aside class="summary">
+        <h4>Resumen del pago</h4>
+        <div class="summary-list">
+          <div class="row"><span>Placa consultada</span><strong id="sPlate">—</strong></div>
+          <div class="row"><span>Cantidad de comparendos</span><strong id="sCount">0</strong></div>
+          <div class="row"><span>Valor original</span><strong id="sOriginal">COP 0</strong></div>
+          <div class="row"><span>Descuento aplicado</span><strong id="sDiscount">COP 0</strong></div>
+        </div>
+        <div class="divider"></div>
+        <div class="total"><span>Total a pagar</span><strong id="sTotal">COP 0</strong></div>
+      </aside>
+    </section>
+  </div>
+
+  <script>
+    const data = [
+      {
+        numero:'D05001000000044386343',
+        fecha:'7 agosto 2025',
+        placa:'JZO652',
+        infraccion:'Conducir sin portar los seguros ordenados por la ley. Además, el vehículo será inmovilizado',
+        hora:'11h :52min :37s',
+        valor:1144927
+      },
+      {
+        numero:'D05001000000044364477',
+        fecha:'25 julio 2025',
+        placa:'JZO652',
+        infraccion:'Conducir sin portar los seguros ordenados por la ley. Además, el vehículo será inmovilizado',
+        hora:'12h :22min :11s',
+        valor:1144927
+      },
+      {
+        numero:'D05001000000042058800',
+        fecha:'20 marzo 2025',
+        placa:'JZO652',
+        infraccion:'Transitar por sitios restringidos o en horas prohibidas por la autoridad competente. Además, el vehículo será inmovilizado',
+        hora:'17h :21min :15s',
+        valor:572628
+      }
+    ];
+
+    const money = n => 'COP ' + n.toLocaleString('es-CO');
+    const totalOriginal = data.reduce((a,b)=>a+b.valor,0);
+    const totalPago = Math.round(totalOriginal * 0.5);
+    const descuento = totalOriginal - totalPago;
+    let selectedMethod = '';
+    let receipt = {};
+
+    const $ = id => document.getElementById(id);
+    const screens = ['screen-search','screen-tickets','screen-methods','screen-form','screen-success'];
+    const steps = ['step1','step2','step3','step4'];
+
+    function setStep(n){
+      steps.forEach((id,i)=>$(id).classList.toggle('active', i < n));
+    }
+
+    function showScreen(id){
+      screens.forEach(s => $(s).classList.add('hidden'));
+      $(id).classList.remove('hidden');
+    }
+
+    function renderSummary(plate='—', count=0, original=0, disc=0, total=0){
+      $('sPlate').textContent = plate;
+      $('sCount').textContent = count;
+      $('sOriginal').textContent = money(original);
+      $('sDiscount').textContent = money(disc);
+      $('sTotal').textContent = money(total);
+    }
+
+    function renderTickets(){
+      $('ticketList').innerHTML = data.map(d => `
+        <article class="ticket">
+          <div class="ticket-head">
+            <h4 class="ticket-title">Comparendo nro: ${d.numero} <span style="font-weight:600;color:#617086">(cobro coactivo)</span></h4>
+            <div class="status">Pendiente de pago</div>
+          </div>
+          <div class="ticket-grid">
+            <div class="item"><span>Fecha comparendo</span><strong>${d.fecha}</strong></div>
+            <div class="item"><span>Placa</span><strong>${d.placa}</strong></div>
+            <div class="item"><span>Tipo de infracción</span><strong>${d.infraccion}</strong></div>
+            <div class="item"><span>Hora</span><strong>${d.hora}</strong></div>
+          </div>
+          <div class="amount">
+            <div>
+              <small>Valor original</small>
+              <strong>${money(d.valor)}</strong>
+            </div>
+            <div>
+              <small>Valor con 50% de descuento</small>
+              <strong>${money(Math.round(d.valor * 0.5))}</strong>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function buildReceipt(){
+      const now = new Date();
+      const id = 'TRX-' + Math.floor(100000000 + Math.random() * 900000000);
+      receipt = {
+        id,
+        fecha: now.toLocaleString('es-CO'),
+        placa: 'JZO652',
+        metodo: selectedMethod,
+        pagador: $('name').value.trim(),
+        total: totalPago,
+        email: $('email').value.trim(),
+        documento: $('doctype').value + ' ' + $('docnum').value.trim(),
+        celular: $('phone').value.trim(),
+        direccion: $('address').value.trim()
+      };
+      $('rId').textContent = receipt.id;
+      $('rDate').textContent = receipt.fecha;
+      $('rPlate').textContent = receipt.placa;
+      $('rMethod').textContent = receipt.metodo;
+      $('rPayer').textContent = receipt.pagador;
+      $('rTotal').textContent = money(receipt.total);
+    }
+
+    function downloadPdf(){
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      let y = 20;
+      doc.setFont('helvetica','bold');
+      doc.setFontSize(18);
+      doc.text('Comprobante de Pago de Comparendos', 14, y);
+      y += 10;
+      doc.setFont('helvetica','normal');
+      doc.setFontSize(10);
+      doc.text('Pago Movilidad Medellín En Línea.', 14, y);
+      y += 12;
+      doc.setDrawColor(17,85,255);
+      doc.line(14, y, 196, y);
+      y += 10;
+      const lines = [
+        ['ID de transferencia', receipt.id],
+        ['Fecha', receipt.fecha],
+        ['Placa', receipt.placa],
+        ['Método de pago', receipt.metodo],
+        ['Pagador', receipt.pagador],
+        ['Correo', receipt.email],
+        ['Documento', receipt.documento],
+        ['Celular', receipt.celular],
+        ['Dirección', receipt.direccion],
+        ['Cantidad de comparendos', String(data.length)],
+        ['Valor original', money(totalOriginal)],
+        ['Descuento aplicado', money(descuento)],
+        ['Total pagado', money(totalPago)]
+      ];
+      lines.forEach(([k,v]) => {
+        doc.setFont('helvetica','bold');
+        doc.text(k + ':', 14, y);
+        doc.setFont('helvetica','normal');
+        doc.text(String(v), 72, y);
+        y += 8;
+      });
+      y += 4;
+      doc.setFont('helvetica','bold');
+      doc.text('Comparendos incluidos', 14, y);
+      y += 8;
+      doc.setFont('helvetica','normal');
+      data.forEach((d, idx) => {
+        const txt = `${idx+1}. ${d.numero} - ${d.fecha} - ${money(Math.round(d.valor*0.5))}`;
+        const split = doc.splitTextToSize(txt, 178);
+        doc.text(split, 14, y);
+        y += split.length * 6 + 2;
+      });
+      doc.save(`recibo_${receipt.placa}_${receipt.id}.pdf`);
+    }
+
+    renderSummary();
+    renderTickets();
+
+    $('btnSearch').addEventListener('click', () => {
+      const plate = $('plate').value.trim().toUpperCase();
+      $('plate').value = plate;
+      if(plate !== 'JZO652'){
+        $('searchMsg').className = 'notice error';
+        $('searchMsg').innerHTML = 'No se encontraron obligaciones asociadas a la placa consultada en esta versión.';
+        return;
+      }
+      $('searchMsg').className = 'notice';
+      $('searchMsg').innerHTML = 'Consulta validada correctamente.';
+      renderSummary('JZO652', data.length, totalOriginal, descuento, totalPago);
+      setStep(2);
+      showScreen('screen-tickets');
+    });
+
+    $('backSearch').addEventListener('click', ()=>{ setStep(1); showScreen('screen-search'); });
+    $('goMethods').addEventListener('click', ()=>{ setStep(3); showScreen('screen-methods'); });
+    $('backTickets').addEventListener('click', ()=>{ setStep(2); showScreen('screen-tickets'); });
+    $('backMethods').addEventListener('click', ()=>{ setStep(3); showScreen('screen-methods'); });
+
+    document.querySelectorAll('.pay-card[data-method]').forEach(card => {
+      card.addEventListener('click', ()=>{
+        document.querySelectorAll('.pay-card[data-method]').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        card.querySelector('input').checked = true;
+        selectedMethod = card.dataset.method;
+      });
+    });
+
+    $('goForm').addEventListener('click', ()=>{
+      if(!selectedMethod){
+        alert('Selecciona un método de pago disponible para continuar.');
+        return;
+      }
+      $('methodShow').value = selectedMethod;
+      showScreen('screen-form');
+    });
+
+    $('payForm').addEventListener('submit', e => {
+      e.preventDefault();
+      if(!selectedMethod){
+        alert('No hay un método de pago seleccionado.');
+        return;
+      }
+      buildReceipt();
+      setStep(4);
+      showScreen('screen-success');
+    });
+
+    $('btnPdf').addEventListener('click', downloadPdf);
+    $('btnRestart').addEventListener('click', ()=>{
+      $('plate').value = '';
+      $('payForm').reset();
+      selectedMethod = '';
+      document.querySelectorAll('.pay-card[data-method]').forEach(c => c.classList.remove('selected'));
+      renderSummary();
+      setStep(1);
+      showScreen('screen-search');
+      $('searchMsg').className = 'notice';
+      $('searchMsg').innerHTML = 'Para visualizar el flujo completo, consulta la placa <strong>JZO652</strong>.';
+    });
+  </script>
+</body>
+</html>
